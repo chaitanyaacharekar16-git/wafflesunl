@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Wafflewala! - Vile Parle East, Mumbai</title>
+  <style>
+    :root{
+      --accent:#ff9800;
+      --accent-dark:#d35400;
+      --bg:#fff8f0;
+      --card:#fff;
+      --muted:#666;
+    }
+    *{box-sizing:border-box}
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+      background-color: var(--bg);
+      color: #333;
+      -webkit-font-smoothing:antialiased;
+    }
+
+    header {
+      background: linear-gradient(90deg,var(--accent), #ffb74d);
+      color: white;
+      padding: 22px 16px;
+      text-align: center;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 2.2rem;
+      letter-spacing: .4px;
+    }
+
+    nav {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      padding: 10px;
+      background: rgba(255,255,255,0.03);
+    }
+
+    nav a {
+      margin: 0 6px;
+      text-decoration: none;
+      color: #fff;
+      font-weight: 700;
+      padding: 8px 12px;
+      border-radius: 8px;
+      transition: background .15s;
+    }
+    nav a:hover{background:rgba(0,0,0,0.08)}
+
+    .wrap { max-width:1100px; margin:28px auto; padding: 0 16px; }
+
+    h2 {
+      color: var(--accent-dark);
+      border-bottom: 2px solid var(--accent);
+      padding-bottom: 8px;
+    }
+
+    .menu-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 18px;
+      background: var(--card);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.04);
+    }
+
+    .menu-table th, .menu-table td {
+      padding: 14px 12px;
+      text-align: left;
+      border-bottom: 1px solid #f3e1cf;
+      font-size: 15px;
+    }
+
+    .menu-table th {
+      background-color: #fff6ec;
+      font-weight: 700;
+    }
+
+    .buy-btn {
+      display: inline-flex;
+      align-items:center;
+      gap:8px;
+      padding: 8px 12px;
+      background-color: var(--accent-dark);
+      color: white;
+      text-decoration: none;
+      font-weight: 700;
+      border-radius: 8px;
+      border: none;
+      cursor:pointer;
+      transition: transform .08s, box-shadow .08s;
+    }
+
+    .buy-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 12px rgba(0,0,0,0.08) }
+
+    footer {
+      background: linear-gradient(90deg,var(--accent), #ffb74d);
+      color: white;
+      text-align: center;
+      padding: 20px;
+      margin-top: 40px;
+    }
+
+    /* cart button */
+    .cart-fab {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      background: var(--accent-dark);
+      color: white;
+      width: 64px;
+      height: 64px;
+      border-radius: 999px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.18);
+      cursor: pointer;
+      z-index: 1200;
+      border: none;
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .cart-fab .badge {
+      position:absolute;
+      top:6px;
+      right:6px;
+      background:white;
+      color:var(--accent-dark);
+      min-width:20px;
+      height:20px;
+      font-size:12px;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      border-radius:999px;
+      font-weight:700;
+    }
+
+    /* cart modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.4);
+      display:flex;
+      align-items:flex-end;
+      justify-content:center;
+      z-index: 1500;
+      visibility: hidden;
+      opacity: 0;
+      transition: opacity .18s, visibility .18s;
+    }
+    .modal-backdrop.open { visibility: visible; opacity: 1; align-items:center; }
+
+    .cart-modal {
+      width: 100%;
+      max-width: 700px;
+      background: white;
+      border-radius: 12px;
+      padding: 18px;
+      margin: 20px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+      max-height: 90vh;
+      overflow:auto;
+    }
+
+    .cart-item { display:flex; gap:12px; align-items:center; padding:10px 0; border-bottom:1px dashed #eee;}
+    .cart-item:last-child{border-bottom:none}
+    .cart-item img{width:64px;height:64px;object-fit:cover;border-radius:8px}
+    .qty-controls{display:flex; gap:8px; align-items:center}
+    .qty-controls button{padding:6px 10px;border-radius:6px;border:1px solid #ddd;background:#fafafa;cursor:pointer}
+
+    .cart-summary{margin-top:12px;padding-top:12px;border-top:1px solid #f3e3d6}
+    .row{display:flex;justify-content:space-between;align-items:center;margin:6px 0}
+
+    .checkout-actions{display:flex; gap:10px; margin-top:14px; flex-wrap:wrap;}
+    .btn{padding:10px 14px;border-radius:8px;border:none;cursor:pointer;font-weight:700}
+    .btn-primary{background:var(--accent-dark);color:white}
+    .btn-secondary{background:#f5f5f5;color:var(--muted)}
+
+    .muted{color:#777;font-size:14px}
+    .small{font-size:13px;color:#555}
+    .price{font-weight:800}
+
+    /* responsive */
+    @media (max-width:640px){
+      header h1{font-size:1.6rem}
+      .menu-table th, .menu-table td{padding:10px}
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Wafflewala!</h1>
+    <p style="margin:.25rem 0;font-weight:600">“Crispy, Hot & Affordable – Waffles on the Move”</p>
+  </header>
+
+  <nav>
+    <a href="#menu">Menu</a>
+    <a href="#about">About</a>
+    <a href="#contact">Contact</a>
+    <a href="#specials">Offers</a>
+  </nav>
+
+  <div class="wrap">
+    <section id="home">
+      <h2>Welcome to Wafflewala!</h2>
+      <p><strong>Vile Parle East’s favorite street-side waffle spot!</strong> Wafflewala! serves up delicious, golden-brown waffles made fresh while you wait. With prices that don’t pinch your pocket and flavors that melt your heart, we’re on a mission to spread waffle joy across Mumbai – one bite at a time.</p>
+    </section>
+
+    <section id="menu">
+      <h2>Menu</h2>
+      <p><strong>Freshly made. Always hot. Always affordable.</strong> Choose from our wide variety of sweet & savoury delights:</p>
+      <table class="menu-table" id="menuTable">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Item</th>
+            <th>Description</th>
+            <th>Price (₹)</th>
+            <th>Order</th>
+          </tr>
+        </thead>
+        <tbody id="menuBody">
+          <!-- rows will be injected by JS for easier mapping to cart -->
+        </tbody>
+      </table>
+    </section>
+
+    <section id="about">
+      <h2>Why Wafflewala?</h2>
+      <p>At Wafflewala!, we believe waffles should be fun, fast, and full of flavor. Our secret? A signature batter recipe, fresh ingredients, and the joy of street-side cooking right in front of you.</p>
+
+      <ul>
+        <li>✅ 100% eggless options available</li>
+        <li>✅ Always served hot off the griddle</li>
+        <li>✅ Affordable for students & families</li>
+        <li>✅ Weekly flavor specials & combos</li>
+        <li>✅ Street stall vibes with top-notch taste!</li>
+      </ul>
+    </section>
+
+    <section id="contact" class="contact">
+      <h2>Contact & Location</h2>
+      <p><strong>📍 Address:</strong> Wafflewala!, Vile Parle East, Mumbai, Maharashtra</p>
+      <p><strong>📞 Phone / WhatsApp:</strong> +91-XXXXXXXXXX</p>
+      <p><strong>🕒 Hours:</strong> 10:00 AM – 10:00 PM daily</p>
+      <div class="map">
+        <iframe src="https://www.google.com/maps?q=Vile+Parle+East,+Mumbai&output=embed" width="100%" height="300" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+      </div>
+    </section>
+
+    <section id="specials" class="specials">
+      <h2>Special Offers</h2>
+      <p class="muted">Follow us on WhatsApp for weekly offers — student discounts on Tuesdays!</p>
+    </section>
+  </div>
+
+  <footer>
+    <div style="max-width:1100px;margin:auto;padding:0 16px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <div>© Wafflewala! — Fresh waffles in Vile Parle East</div>
+        <div class="small">Built with ❤️ for street-side goodness</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- CART FAB -->
+  <button class="cart-fab" id="openCartBtn" title="Open cart">
+    🧺
+    <span class="badge" id="cartCount">0</span>
+  </button>
+
+  <!-- CART MODAL -->
+  <div class="modal-backdrop" id="cartModalBackdrop" aria-hidden="true">
+    <div class="cart-modal" role="dialog" aria-modal="true" aria-labelledby="cartTitle">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h3 id="cartTitle">Your Cart</h3>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button class="btn btn-secondary" id="closeCartBtn">Close</button>
+        </div>
+      </div>
+
+      <div id="cartItemsWrap" style="margin-top:10px">
+        <p class="small muted" id="emptyCartText">Your cart is empty — go add some waffles! 🍽️</p>
+        <!-- cart items injected here -->
+      </div>
+
+      <div class="cart-summary" id="cartSummary" style="display:none">
+        <div class="row"><div class="small">Items total</div><div class="price" id="itemsTotal">₹0</div></div>
+        <div class="row"><div class="small">Packing & service (est.)</div><div class="price" id="fees">₹10</div></div>
+        <div class="row"><div class="small">GST (5%)</div><div class="price" id="tax">₹0</div></div>
+        <div class="row" style="margin-top:8px"><div class="small" style="font-weight:800">Grand total</div><div class="price" id="grandTotal">₹0</div></div>
+
+        <div class="checkout-actions">
+          <button class="btn btn-primary" id="payRazorBtn">Pay with Razorpay</button>
+          <button class="btn btn-secondary" id="payCODBtn">Cash / Pay on Delivery</button>
+          <button class="btn" id="clearCartBtn" style="background:#ffe9d2">Clear cart</button>
+        </div>
+
+        <p class="small muted" style="margin-top:10px">We support cards, UPI, netbanking, and wallets via Razorpay. For production payments you should create an order on the server and verify the payment signature server-side.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Razorpay checkout script -->
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+  <script>
+    /**********************
+     * MENU DATA
+     * Modify or add items here as needed.
+     **********************/
+    const MENU = [
+      { id:1, name:'Classic Waffle', desc:'Light & crispy, dusted with powdered sugar', price:60, img:'' },
+      { id:2, name:'Nutella Waffle', desc:'Rich Nutella spread on a golden waffle', price:90, img:'' },
+      { id:3, name:'Banana Honey', desc:'Fresh bananas & warm honey drizzle', price:100, img:'' },
+      { id:4, name:'Chocolate Overload', desc:'Chocolate syrup, choco chips & love', price:110, img:'' },
+      { id:5, name:'Strawberry Delight', desc:'Strawberries, whipped cream & vanilla', price:120, img:'' },
+      { id:6, name:'Oreo Crunch', desc:'Crushed Oreos + chocolate drizzle', price:120, img:'' },
+      { id:7, name:'Savoury Waffle', desc:'Mozzarella, herbs & spicy seasoning', price:100, img:'' },
+      { id:8, name:'Mixed Fruit', desc:'Fresh seasonal fruits on a fluffy waffle', price:130, img:'' },
+      { id:9, name:'Waffle + Ice Cream', desc:'Any waffle + 1 scoop of ice cream', price:150, img:'' },
+      { id:10, name:'Mini Waffle Box', desc:'6 bite-sized waffles – perfect for sharing!', price:160, img:'' },
+    ];
+
+    /**********************
+     * CART LOGIC
+     **********************/
+    const CART_KEY = 'wafflewala_cart_v1';
+    const RAZORPAY_KEY = 'RAZORPAY_KEY_ID'; // <- Replace with your Razorpay Key ID (test or live)
+    // NOTE: For real production flow - create an order on your server using Razorpay Orders API
+    // and pass order_id to Razorpay options. Then verify signature on server after payment.
+
+    function saveCart(cart){
+      localStorage.setItem(CART_KEY, JSON.stringify(cart));
+      refreshCartUI();
+    }
+    function loadCart(){
+      try{
+        return JSON.parse(localStorage.getItem(CART_KEY)) || [];
+      }catch(e){return []}
+    }
+
+    function addToCart(itemId, qty=1){
+      const cart = loadCart();
+      const found = cart.find(c => c.id === itemId);
+      if(found){
+        found.qty += qty;
+      } else {
+        const menuItem = MENU.find(m=>m.id===itemId);
+        if(!menuItem) return;
+        cart.push({ id:itemId, qty:qty, name:menuItem.name, price:menuItem.price });
+      }
+      saveCart(cart);
+    }
+    function removeFromCart(itemId){
+      let cart = loadCart();
+      cart = cart.filter(c=>c.id!==itemId);
+      saveCart(cart);
+    }
+    function setQty(itemId, qty){
+      let cart = loadCart();
+      const f = cart.find(c=>c.id===itemId);
+      if(!f) return;
+      f.qty = Math.max(0, Math.floor(qty));
+      if(f.qty === 0) cart = cart.filter(c=>c.id!==itemId);
+      saveCart(cart);
+    }
+    function clearCart(){
+      localStorage.removeItem(CART_KEY);
+      refreshCartUI();
+    }
+    function cartTotals(){
+      const cart = loadCart();
+      let itemsTotal = 0;
+      cart.forEach(i => itemsTotal += i.price * i.qty);
+      const fees = cart.length ? 10 : 0; // packing/service est.
+      const tax = Math.round(itemsTotal * 0.05); // 5% approx
+      const grand = itemsTotal + fees + tax;
+      return { itemsTotal, fees, tax, grand, count: cart.reduce((s,i)=>s+i.qty,0) };
+    }
+
+    /**********************
+     * UI RENDER
+     **********************/
+    const menuBody = document.getElementById('menuBody');
+    const cartCount = document.getElementById('cartCount');
+    const openCartBtn = document.getElementById('openCartBtn');
+    const cartBackdrop = document.getElementById('cartModalBackdrop');
+    const closeCartBtn = document.getElementById('closeCartBtn');
+    const cartItemsWrap = document.getElementById('cartItemsWrap');
+    const cartSummary = document.getElementById('cartSummary');
+    const emptyCartText = document.getElementById('emptyCartText');
+    const itemsTotalEl = document.getElementById('itemsTotal');
+    const feesEl = document.getElementById('fees');
+    const taxEl = document.getElementById('tax');
+    const grandTotalEl = document.getElementById('grandTotal');
+    const payRazorBtn = document.getElementById('payRazorBtn');
+    const payCODBtn = document.getElementById('payCODBtn');
+    const clearCartBtn = document.getElementById('clearCartBtn');
+
+    // build menu table rows
+    function renderMenu(){
+      menuBody.innerHTML = '';
+      MENU.forEach((m, idx) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${m.id}</td>
+          <td><strong>${m.name}</strong><div class="small muted">${m.desc}</div></td>
+          <td></td>
+          <td>₹${m.price}</td>
+          <td><button class="buy-btn" data-id="${m.id}">Add to cart</button></td>
+        `;
+        menuBody.appendChild(tr);
+      });
+      // attach handlers
+      document.querySelectorAll('.buy-btn').forEach(btn=>{
+        btn.addEventListener('click', () => {
+          const id = parseInt(btn.getAttribute('data-id'),10);
+          addToCart(id, 1);
+          animateAddToCart(btn);
+        });
+      });
+    }
+
+    function animateAddToCart(el){
+      el.textContent = 'Added ✓';
+      setTimeout(()=> el.textContent = 'Add to cart', 900);
+    }
+
+    function renderCart(){
+      const cart = loadCart();
+      cartItemsWrap.innerHTML = '';
+      if(cart.length===0){
+        emptyCartText.style.display = 'block';
+        cartSummary.style.display = 'none';
+        cartItemsWrap.appendChild(emptyCartText);
+      } else {
+        emptyCartText.style.display = 'none';
+        cartSummary.style.display = 'block';
+        cart.forEach(item => {
+          const div = document.createElement('div');
+          div.className = 'cart-item';
+          div.innerHTML = `
+            <div style="flex:1">
+              <div style="font-weight:800">${item.name}</div>
+              <div class="small muted">₹${item.price} each</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px">
+              <div class="qty-controls">
+                <button data-op="dec" data-id="${item.id}">−</button>
+                <span style="min-width:28px;text-align:center;font-weight:700">${item.qty}</span>
+                <button data-op="inc" data-id="${item.id}">+</button>
+              </div>
+              <div style="width:12px"></div>
+              <div style="text-align:right">
+                <div class="price">₹${item.price * item.qty}</div>
+                <div><button class="small remove-btn" data-id="${item.id}" style="background:none;border:none;color:#d9534f;cursor:pointer">Remove</button></div>
+              </div>
+            </div>
+          `;
+          cartItemsWrap.appendChild(div);
+        });
+
+        // attach qty handlers
+        cartItemsWrap.querySelectorAll('[data-op]').forEach(b=>{
+          b.addEventListener('click', ()=>{
+            const id = parseInt(b.getAttribute('data-id'),10);
+            const op = b.getAttribute('data-op');
+            const cart = loadCart();
+            const f = cart.find(cc=>cc.id===id);
+            if(!f) return;
+            if(op==='inc'){ setQty(id, f.qty+1); }
+            else { setQty(id, f.qty-1); }
+          });
+        });
+        // remove handlers
+        cartItemsWrap.querySelectorAll('.remove-btn').forEach(b=>{
+          b.addEventListener('click', ()=>{
+            const id = parseInt(b.getAttribute('data-id'),10);
+            removeFromCart(id);
+          });
+        });
+      }
+      // update totals
+      const totals = cartTotals();
+      itemsTotalEl.textContent = '₹' + totals.itemsTotal;
+      feesEl.textContent = (totals.fees ? '₹'+totals.fees : '₹0');
+      taxEl.textContent = '₹' + totals.tax;
+      grandTotalEl.textContent = '₹' + totals.grand;
+      cartCount.textContent = totals.count;
+    }
+
+    function refreshCartUI(){
+      renderCart();
+    }
+
+    // open/close modal handlers
+    openCartBtn.addEventListener('click', ()=> {
+      cartBackdrop.classList.add('open');
+      refreshCartUI();
+    });
+    closeCartBtn.addEventListener('click', ()=> cartBackdrop.classList.remove('open'));
+    cartBackdrop.addEventListener('click', (e)=>{
+      if(e.target === cartBackdrop) cartBackdrop.classList.remove('open');
+    });
+
+    // clear cart
+    clearCartBtn.addEventListener('click', ()=> {
+      if(confirm('Clear your cart?')) clearCart();
+    });
+
+    // pay COD
+    payCODBtn.addEventListener('click', ()=> {
+      const totals = cartTotals();
+      if(totals.count === 0){ alert('Cart is empty'); return; }
+      // create an order object and "place" it. In production you'd POST to server
+      const order = {
+        id: 'ORDER-' + Date.now(),
+        method: 'COD',
+        amount: totals.grand,
+        items: loadCart()
+      };
+      // For demo we will just show success message and clear cart
+      alert('Order placed! Payment: Cash on Delivery\nOrder ID: ' + order.id + '\nAmount: ₹' + order.amount);
+      clearCart();
+      cartBackdrop.classList.remove('open');
+    });
+
+    /**********************
+     * RAZORPAY CHECKOUT
+     **********************/
+    payRazorBtn.addEventListener('click', async () => {
+      const totals = cartTotals();
+      if(totals.count === 0){ alert('Cart is empty'); return; }
+
+      // Convert to paise (Razorpay uses smallest currency unit)
+      const amountPaise = totals.grand * 100;
+
+      // Simple client-side checkout (test/demo). For production:
+      // 1) Create order on your server via Razorpay Orders API (server_side).
+      // 2) Pass order_id here as 'order_id' in options.
+      // 3) After payment, verify signature on server.
+      if(RAZORPAY_KEY === 'RAZORPAY_KEY_ID'){
+        if(!confirm('Razorpay Key is still default placeholder. Continue in test/demo mode?')) return;
+      }
+
+      const options = {
+        key: RAZORPAY_KEY, // Enter the Key ID generated from the Dashboard (test or live)
+        amount: amountPaise.toString(),
+        currency: "INR",
+        name: "Wafflewala!",
+        description: "Order payment",
+        //order_id: "order_DBJOWzybf0sJbb", // OPTIONAL: create order on server and pass order_id
+        handler: function (response){
+          // response.razorpay_payment_id
+          // response.razorpay_order_id (if you passed one)
+          // response.razorpay_signature (verify on server for production)
+          // For demo: mark order successful
+          alert('Payment successful! Payment ID: ' + response.razorpay_payment_id);
+          // You should verify the payment & signature on your server here.
+          clearCart();
+          cartBackdrop.classList.remove('open');
+        },
+        prefill: {
+          name: "",
+          email: "",
+          contact: ""
+        },
+        notes: {
+          // pass additional info
+          merchant_order_id: 'MW-' + Date.now()
+        },
+        theme: {
+          color: "#ff6f00"
+        }
+      };
+
+      const rzp = new Razorpay(options);
+      rzp.open();
+    });
+
+    // initial render
+    renderMenu();
+    refreshCartUI();
+
+    // keep UI synced if multiple tabs change cart
+    window.addEventListener('storage', refreshCartUI);
+  </script>
+</body>
+</html>
